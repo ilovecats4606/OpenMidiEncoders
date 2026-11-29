@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GMA3 DataVersion="2.5.1.0">
+    <UserPlugin Name="OpenMidiEncoders" Version="0.0.1" Author="OpenMidiEncoders">
+        <ComponentLua Name="OpenMidiEncoders" FileName="OpenMidiEncoders.lua" />
+    </UserPlugin>
+</GMA3>

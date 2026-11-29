@@ -1,0 +1,6 @@
+# Normalize line endings: store LF, check out native
+* text=auto
+
+*.png binary
+*.jpg binary
+*.ico binary

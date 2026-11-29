@@ -1,0 +1,6 @@
+# OpenMidiEncoders (Python 3.11+)
+PySide6==6.11.2        # window, onboarding, tray icon
+aiohttp==3.14.5        # app API (WebSocket)
+mido==1.3.3            # MIDI messages
+python-rtmidi==1.5.8   # MIDI ports for mido
+frida==17.15.4         # loads the hardware-input agent into grandMA3

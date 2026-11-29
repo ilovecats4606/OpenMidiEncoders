@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Build artifacts
+build/
+installer/output/
+installer/*.ico
+
+# Dev / runtime scratch
+tests/live/last-run.json
+dev/cmd.lua
+dev/cmd.tmp
+dev/out.txt
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

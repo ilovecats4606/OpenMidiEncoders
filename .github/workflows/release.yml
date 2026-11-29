@@ -1,0 +1,124 @@
+
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+      - '[0-9]*'
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Windows x64
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+          choco install innosetup --yes --no-progress
+
+      - name: Verify version
+        shell: pwsh
+        run: |
+          $version = (Select-String `
+            -Path "src/openmidiencoders/__init__.py" `
+            -Pattern '__version__ = "(.+)"').Matches[0].Groups[1].Value
+
+          $tag = $env:GITHUB_REF_NAME -replace '^v', ''
+
+          Write-Host "Source version: $version"
+          Write-Host "Release tag: $tag"
+
+          if ($version -ne $tag) {
+            throw "Version mismatch: source=$version tag=$tag"
+          }
+
+      - name: Build installer
+        shell: pwsh
+        run: ./installer/build.ps1
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: installer/output/*.exe
+          if-no-files-found: error
+
+  macos:
+    name: macOS Apple Silicon
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Verify version
+        shell: bash
+        run: |
+          VERSION=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' \
+            src/openmidiencoders/__init__.py)
+
+          TAG="${GITHUB_REF_NAME#v}"
+
+          echo "Source version: $VERSION"
+          echo "Release tag: $TAG"
+
+          if [ "$VERSION" != "$TAG" ]; then
+            echo "Version mismatch"
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Build DMG
+        run: bash installer/macos/build.sh
+
+      - name: Upload macOS installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-arm64-installer
+          path: installer/output/*.dmg
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    runs-on: ubuntu-latest
+    needs:
+      - windows
+      - macos
+
+    steps:
+      - name: Download installers
+        uses: actions/download-artifact@v4
+        with:
+          pattern: '*-installer'
+          path: release-assets
+          merge-multiple: true
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v3
+        with:
+          generate_release_notes: true
+          files: release-assets/*
