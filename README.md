@@ -170,3 +170,18 @@ dev/                 api_try.py, midi_send.py, gui_shots.py, bridge.lua + ma.sh 
 tests/               pytest; live/live.py
 installer/           PyInstaller spec, Inno Setup script, build.ps1
 ```
+
+
+## Attribution
+
+If you use, modify, or redistribute OpenMidiEncoders, I would love it if you put the original repo link:
+
+**Original project:** [OpenMidiEncoders](https://github.com/ilovecats4606/OpenMidiEncoders)
+
+(If you *really* don’t want to, that’s okay! :)
+
+I would also prefer if your software was open source and free. I created OpenMidiEncoders because a lot of similar alternatives were closed source and paid and I would love all apps built on, and using the OME API, to be open source and free :)
+
+I’d also love it if, you used OpenMidiEncoders to build your app, or you built your app in the OME API, you would contact me and tell me about it! I’d love to see how my projects are being used in the real world!!
+
+Contributions and improvements are welcome! I am super open to PRs ;)
